@@ -59,7 +59,7 @@ We also released the Defang VS Code Extension, making it even easier to deploy a
 
 ## 💬 Ask Defang via Intercom
 
-You can now try out the Ask Defang chatbot directly within Intercom! This new integration makes it easier than ever to get instant answers and support while you work. Ask Defang itself is deployed using Defang to our own cloud infrastructure.
+Ask Defang was also available through Intercom. **Update:** Ask Defang has been retired; [use Defang with your own agent](/docs/ask) instead.
 
 ## 🐳 Docker x Defang White Paper
 

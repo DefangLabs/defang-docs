@@ -25,3 +25,6 @@ cd "$CWD"
 node scripts/prep-cli-docs.js
 cp cli-index.mdx docs/cli/index.mdx
 node scripts/prep-samples.js "$SAMPLES_PATH/samples"
+
+# Publish the MCP resources alongside the documentation on GitHub Pages.
+python3 scripts/build-knowledge-base.py "$SAMPLES_PATH/samples" static/data

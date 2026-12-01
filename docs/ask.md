@@ -1,19 +1,13 @@
 ---
-title: "Ask Defang"
-description: This is a chatbot that is trained on Defang documentation and designed to answer questions
+title: Use Defang with your agent
+description: Connect your AI coding agent to Defang.
 sidebar_position: 900
-className: "no-title-page"
 ---
 
-<iframe 
-    src="https://ask.defang.io" 
-    style={{ 
-        width: "100%", // Assuming the sidebar width is 250px
-        height: "calc(100vh - 60px)", // Assuming the header height is 60px
-        minHeight: "600px",
-        border: "none",
-        marginLeft: "0px",
-        marginRight: "0px",
-        display: "block" // Ensures proper centering
-    }}>
-</iframe>
+# Use Defang with your agent
+
+Ask Defang has been retired. You can use your own AI coding agent with Defang to ask questions and deploy applications.
+
+- Connect an agent to the [Defang MCP server](/docs/concepts/mcp).
+- Install [Defang agent skills](/docs/tutorials/agent-skills).
+- Give an agent the [documentation index](https://docs.defang.io/llms.txt) or [full documentation](https://docs.defang.io/llms-full.txt).

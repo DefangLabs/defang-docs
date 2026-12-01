@@ -25,3 +25,8 @@ samples
 /static/samples-v2.json
 .envrc
 .direnv
+
+# Generated MCP resources
+/static/data/
+
+__pycache__/
