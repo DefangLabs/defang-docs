@@ -25,7 +25,7 @@ Wow - what a month of August it has been! We made some big strides of progress o
 
 We've just rolled out an initial version of Ask Defang, our AI-driven documentation assistant that can help you navigate the Defang docs and get deploying faster. It's deployed with Defang and using a combination of embeddings run on a GPU-powered service, Defang managed Redis, and OpenAI APIs.
 
-Check it out [here](/docs/ask) or head to [ask.defang.io](https://ask.defang.io) to get started!
+**Update:** Ask Defang has been retired. [Use Defang with your own agent](/docs/ask) instead.
 
 ## Enhanced Platform Symmetry
 

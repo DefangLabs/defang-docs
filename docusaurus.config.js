@@ -175,7 +175,7 @@ const config = {
               to: "https://defang.io/blog",
             },
             {
-              label: "Ask Defang",
+              label: "Use Defang with your agent",
               href: "/docs/ask",
             },
             {

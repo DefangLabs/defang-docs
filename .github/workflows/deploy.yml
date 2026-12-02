@@ -64,6 +64,9 @@ jobs:
         with:
           go-version: "1.21"
 
+      - name: Test knowledge base generator
+        run: python3 -m unittest discover -s scripts -p "test_build_knowledge_base.py"
+
       - name: Pre-build
         run: npm run prebuild
 
@@ -87,11 +90,6 @@ jobs:
           user_email: 41898282+github-actions[bot]@users.noreply.github.com
           cname: docs.defang.io
 
-
-      # Notify docs chatbot of new docs with curl command
-      - name: Notify docs chatbot of new docs
-        run: |
-          curl -f -X POST https://ask.defang.io/trigger-rebuild?token=${{ secrets.CHATBOT_TOKEN }}
 
       - name: Notify Slack of Action Failures
         if: ${{ failure() && github.ref_name == 'main' }}
