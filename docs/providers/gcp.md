@@ -45,19 +45,19 @@ The Defang BYOC GCP Provider will use the location specified in the `GCP_LOCATIO
 
 ## Architecture
 
-Defang uses GCP cloud run to build, deploy, and run your services. The following describes the current state of Defang's support for GCP, the specific resources that Defang uses, and the roadmap for future support.
+Defang uses Google Cloud Build to build and deploy your services, and runs them on Google Cloud Run or Compute Engine. The following describes the current state of Defang's support for GCP, the specific resources that Defang uses, and the roadmap for future support.
 
 ### Deployment
 
-To deploy your services, the Defang CLI sets up some basic resources needed, including enabling required APIs in the project, creating service accounts used to build and deploy your service with the required permissions, and creating a [Google Cloud Storage](https://cloud.google.com/storage) bucket where the Defang CLI uploads your source code to. The CLI then deploys a GCP Cloud Run Job that uses Pulumi to build your container image and run your services.
+To deploy your services, the Defang CLI sets up some basic resources needed, including enabling required APIs in the project, creating service accounts used to build and deploy your service with the required permissions, and creating a [Google Cloud Storage](https://cloud.google.com/storage) bucket where the Defang CLI uploads your source code to. The CLI then starts a Google Cloud Build build in your project that runs Pulumi. Your container images are built with Cloud Build.
 
 ### Runtime
 
-The Provider builds and deploys your services using [Google Cloud Run](https://cloud.google.com/run) jobs, and runs your workloads using the [Google Cloud Run](https://cloud.google.com/run) service.
+A service with exactly one ingress port runs as a [Google Cloud Run](https://cloud.google.com/run) service. A service with `restart: "no"` runs as a Cloud Run job. Other services can run on [Compute Engine](https://cloud.google.com/compute) managed instance groups.
 
 ### Secrets
 
-The GCP provider does not currently support storing sensitive config values.
+Defang stores sensitive config values in [Google Secret Manager](https://cloud.google.com/secret-manager) in your project.
 
 ## Managed Storage
 
@@ -67,9 +67,13 @@ Defang can help you provision [managed storage](/docs/concepts/managed-storage/m
 
 When using [Managed Postgres](/docs/concepts/managed-storage/managed-postgres.mdx), the Defang CLI provisions a Cloud SQL instance in your account.
 
+Cloud SQL is available in all Google Cloud regions, so there's no region planning needed for managed Postgres. See the [Cloud SQL locations documentation](https://cloud.google.com/sql/docs/postgres/locations) for the full list.
+
 ### Managed Redis
 
 When using [Managed Redis](/docs/concepts/managed-storage/managed-redis.md), the Defang CLI provisions a Memorystore for Redis cluster in your account.
+
+Memorystore for Redis is available in 40+ Google Cloud regions. See the [Memorystore for Redis regions documentation](https://cloud.google.com/memorystore/docs/redis/regions) if your target `GCP_LOCATION` isn't listed.
 
 ### Managed LLMs
 

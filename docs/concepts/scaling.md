@@ -35,11 +35,11 @@ Instead of manually adding more instances when traffic increases, an auto-scalin
 
 ### Example
 
-With Defang, users on the Pro plan or higher can enable service-level autoscaling in three steps:
+With Defang, users on the Pro plan ($49/mo) or higher can enable service-level autoscaling in three steps:
 
 1. Add the _**x-defang-autoscaling : true**_ extension to the service you want to autoscale.
 2. Remove any _**replicas**_ field in the _**deploy**_ mapping (if present).
-3. Deploy using staging or production [mode](/docs/concepts/deployments#deployment-modes). (e.g. ```defang compose up --provider=aws --mode=production```)
+3. Deploy to a stack that uses the `balanced` or `high_availability` [mode](/docs/concepts/deployment-modes). (e.g. ```defang stack new --recipe high_availability``` and then ```defang compose up```)
 
 ```yaml
 services:
@@ -68,8 +68,8 @@ Auto-scaling systems typically rely on:
 
 | Provider       | Auto-Scaling Support |
 |----------------|:--------------------:|
-| Playground     |     ❌ |
 | AWS            |     ✅ |
+| Azure          |     ❌ |
 | DigitalOcean   |     ❌ |
 | GCP            |     ✅ |
 

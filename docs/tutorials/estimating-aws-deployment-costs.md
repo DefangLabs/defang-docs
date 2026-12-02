@@ -5,6 +5,10 @@ description: Defang enables you to estimate the cost of deploying and running yo
 
 # Estimating AWS Deployment Costs
 
+:::warning
+Cost estimation is temporarily unavailable. Follow [issue #2316](https://github.com/DefangLabs/defang/issues/2316) for the fix and its release.
+:::
+
 Defang enables you to estimate the cost of deploying and running your project without needing to create an account with your cloud provider. This tutorial will walk through estimating the costs of deploying the [django-postgres](https://github.com/DefangLabs/samples/tree/main/samples/django-postgres) to AWS.
 
 ## Clone the sample
@@ -118,6 +122,7 @@ This estimate will include a line item for the most significant monthly costs as
 Now that you have estimated the costs associated with your project. You are ready to deploy to AWS.
 
 ```
-defang compose up --provider aws --mode affordable|balanced|high_availability
+defang stack new --recipe balanced
+defang compose up
 ```
 

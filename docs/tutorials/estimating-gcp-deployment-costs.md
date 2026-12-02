@@ -5,6 +5,10 @@ description: Defang enables you to estimate the cost of deploying and running yo
 
 # Estimating GCP Deployment Costs
 
+:::warning
+Cost estimation is temporarily unavailable. Follow [issue #2316](https://github.com/DefangLabs/defang/issues/2316) for the fix and its release.
+:::
+
 Defang enables you to estimate the cost of deploying and running your project without needing to create an account with your cloud provider. This tutorial will walk through estimating the costs of deploying the [django-postgres](https://github.com/DefangLabs/samples/tree/main/samples/django-postgres) to GCP.
 
 ## Clone the sample
@@ -120,6 +124,7 @@ GCP Cloud Run is billed based on usage, so Cloud Run line items will show as $0.
 Now that you have estimated the costs associated with your project. You are ready to deploy to GCP.
 
 ```
-defang compose up --provider gcp --mode affordable|balanced|high_availability
+defang stack new --recipe balanced
+defang compose up
 ```
 

@@ -44,10 +44,6 @@ Use the `defang config` command of the Defang CLI to manage the values.
 You can find a sample of how to set sensitive config values [here](https://github.com/DefangLabs/samples/tree/main/samples/nodejs-openai).
 :::
 
-:::info
-If you are using the [1-Click Deploy](/docs/tutorials/using-one-click-deploy) option, you can set sensitive config values as secrets in your GitHub repository and the action will automatically deploy them for you. [Learn how to manage config values with the Defang Github Action](https://github.com/DefangLabs/defang-github-action?tab=readme-ov-file#managing-config-values).
-:::
-
 ## Interpolation
 
 Environment variables are set within the `environment` section of a service in a `compose.yaml` file. Any variables declared here will become available within the service container.
@@ -96,6 +92,7 @@ If you have created a service before a secret you can connect it by running the 
 Here are the different ways sensitive config values are stored depending on the provider you are using:
 
     * [AWS](/docs/providers/aws#secrets)
+    * [Azure](/docs/providers/azure#secrets)
     * [DigitalOcean](/docs/providers/digitalocean#secrets)
     * [GCP](/docs/providers/gcp#secrets)
 
@@ -107,7 +104,7 @@ Please note that while Defang supports setting sensitive config, it does not sup
 
 | Provider       | Config Support |
 |----------------|:--------------:|
-| Playground     |     ✅ |
 | AWS            |     ✅ |
+| Azure          |     ✅ |
 | DigitalOcean   |     ✅ |
 | GCP            |     ✅ |
