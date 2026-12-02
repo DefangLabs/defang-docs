@@ -5,7 +5,7 @@ description: Defang makes it easy to leverage cloud-native managed language mode
 
 # Managed Language Models
 
-Each cloud provider offers their own managed Large Language Model services. AWS offers Bedrock, GCP offers Vertex AI, Azure offers Microsoft Foundry, and Digital Ocean offers their GenAI platform. Defang makes it easy to leverage these services in your projects.
+Each cloud provider offers their own managed Large Language Model services. AWS offers Bedrock, GCP offers Vertex AI, Azure offers Microsoft Foundry, Scaleway offers Generative APIs, and Digital Ocean offers their GenAI platform. Defang makes it easy to leverage these services in your projects.
 
 :::info[Availability]
 Managed LLM services are available on all tiers (Starter, Pro, Enterprise) when deploying via BYOC.
@@ -19,6 +19,7 @@ Managed LLM services are available on all tiers (Starter, Pro, Enterprise) when 
 | [Microsoft Foundry](/docs/providers/azure) | ✅ |
 | [DigitalOcean GenAI](/docs/providers/digitalocean#future-improvements) | ❌ |
 | [GCP Vertex AI](/docs/providers/gcp#managed-llms) | ✅ |
+| [Scaleway Generative APIs](/docs/providers/scaleway#managed-llms) | ✅ |
 
 ## Usage
 
