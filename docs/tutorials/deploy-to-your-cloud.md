@@ -13,6 +13,7 @@ A good starting point is to choose which cloud provider you want to deploy to. D
 * [AWS](https://docs.defang.io/docs/tutorials/deploy-to-aws.md)
 * [Azure](https://docs.defang.io/docs/tutorials/deploy-to-azure.md)
 * [GCP](https://docs.defang.io/docs/tutorials/deploy-to-gcp.md)
+* [Scaleway](https://docs.defang.io/docs/providers/scaleway.md)
 
 DigitalOcean is deprecated.
 

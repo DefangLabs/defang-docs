@@ -19,3 +19,7 @@ Defang makes it easy to deploy your application to your favourite cloud provider
 ## [📄️<!-- --> <!-- -->Azure](https://docs.defang.io/docs/providers/azure.md)
 
 [Deploy your application to Microsoft Azure](https://docs.defang.io/docs/providers/azure.md)
+
+## [📄️<!-- --> <!-- -->Scaleway](https://docs.defang.io/docs/providers/scaleway.md)
+
+[Deploy your application to Scaleway](https://docs.defang.io/docs/providers/scaleway.md)

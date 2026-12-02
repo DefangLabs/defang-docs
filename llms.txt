@@ -159,6 +159,7 @@ Defang supports all the major cloud providers
 - [DigitalOcean](https://docs.defang.io/docs/providers/digitalocean.md): Defang allows you to easily create and manage full, scalable applications with DigitalOcean.
 - [Google Cloud Platform (GCP)](https://docs.defang.io/docs/providers/gcp.md): Defang will allow you to easily create and manage full, scalable applications with GCP.
 - [Playground](https://docs.defang.io/docs/providers/playground.md): The Defang Playground has been shut down.
+- [Scaleway](https://docs.defang.io/docs/providers/scaleway.md): Defang can deploy Compose applications into a Scaleway account using Serverless Containers, Serverless Jobs, and managed services.
 
 ### ask
 
