@@ -20,7 +20,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "static")
 # Only these trees are content. Never walk node_modules or other generated dirs.
 CONTENT_DIRS = ["docs", "blog"]
-FRONTMATTER_LINES = 5  # legacy: the first lines of every page are skipped
 
 
 def doc_path(file_path):
@@ -30,14 +29,29 @@ def doc_path(file_path):
     return re.sub(r"/(\d{4})-(\d{2})-(\d{2})-", r"/\1/\2/\3/", rel)
 
 
-def parse_cli_markdown(file_path, entry_id):
-    """CLI reference pages: one entry, 'about' is line 5 (the description)."""
+def body_lines(file_path):
+    """Lines of a page after its leading `---` frontmatter block, if any."""
     with open(file_path, encoding="utf-8") as f:
         lines = f.readlines()
-    if len(lines) < FRONTMATTER_LINES:
+    if lines and lines[0].strip() == "---":
+        for i in range(1, len(lines)):
+            if lines[i].strip() == "---":
+                return lines[i + 1 :]
+    return lines
+
+
+def is_cli_page(file_path):
+    rel = os.path.relpath(file_path, ROOT).replace(os.sep, "/")
+    return rel.startswith("docs/cli/")
+
+
+def parse_cli_markdown(file_path, entry_id):
+    """CLI reference pages: one entry, 'about' is the first line (the description)."""
+    lines = [l for l in body_lines(file_path) if l.strip()]
+    if not lines:
         return []
-    about = lines[FRONTMATTER_LINES - 1].strip()
-    text = "".join(lines[FRONTMATTER_LINES:]).strip()
+    about = lines[0].strip()
+    text = "".join(lines[1:]).strip()
     if not (about and text):
         return []
     return [{"id": entry_id, "about": about, "text": text, "path": doc_path(file_path)}]
@@ -45,9 +59,7 @@ def parse_cli_markdown(file_path, entry_id):
 
 def parse_markdown(file_path, entry_id):
     """Other pages: split into sections on headings."""
-    with open(file_path, encoding="utf-8") as f:
-        lines = f.readlines()
-    content = "".join(lines[FRONTMATTER_LINES:])
+    content = "".join(body_lines(file_path))
 
     sections = []
     current = {"about": [], "text": []}
@@ -95,8 +107,7 @@ def build_knowledge_base():
 
     kb = []
     for entry_id, p in enumerate(paths, start=1):
-        is_cli = "cli" in os.path.relpath(p, ROOT).lower()
-        kb += parse_cli_markdown(p, entry_id) if is_cli else parse_markdown(p, entry_id)
+        kb += parse_cli_markdown(p, entry_id) if is_cli_page(p) else parse_markdown(p, entry_id)
     return kb
 
 
