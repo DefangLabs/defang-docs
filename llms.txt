@@ -89,8 +89,6 @@ Learn about the Defang CLI
 - [defang mcp serve](https://docs.defang.io/docs/cli/defang_mcp_serve.md): Start defang MCP server
 - [defang mcp setup](https://docs.defang.io/docs/cli/defang_mcp_setup.md): Setup MCP client for defang MCP server
 - [defang recipe](https://docs.defang.io/docs/cli/defang_recipe.md): Manage workspace recipes (deployment modes)
-- [defang recipe activate](https://docs.defang.io/docs/cli/defang_recipe_activate.md): Activates a recipe in the current workspace
-- [defang recipe deactivate](https://docs.defang.io/docs/cli/defang_recipe_deactivate.md): Deactivates a recipe in the current workspace
 - [defang recipe list](https://docs.defang.io/docs/cli/defang_recipe_list.md): List recipes in the current workspace
 - [defang recipe show](https://docs.defang.io/docs/cli/defang_recipe_show.md): Show details of a recipe in the current workspace
 - [defang services](https://docs.defang.io/docs/cli/defang_services.md): Get list of services in the project
