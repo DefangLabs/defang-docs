@@ -161,9 +161,9 @@ Defang supports all the major cloud providers
 
 ### ask
 
-This is a chatbot that is trained on Defang documentation and designed to answer questions
+Connect your AI coding agent to Defang.
 
-- [Ask Defang](https://docs.defang.io/docs/ask.md): This is a chatbot that is trained on Defang documentation and designed to answer questions
+- [Use Defang with your agent](https://docs.defang.io/docs/ask.md): Connect your AI coding agent to Defang.
 
 ### category
 

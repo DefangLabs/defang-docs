@@ -34,7 +34,7 @@ Sections
 More
 
 * [Blog](https://defang.io/blog)
-* [Ask Defang](https://docs.defang.io/docs/ask.md)
+* [Use Defang with your agent](https://docs.defang.io/docs/ask.md)
 * [Samples](https://defang.io/samples)
 * [GitHub](https://github.com/DefangLabs)
 
