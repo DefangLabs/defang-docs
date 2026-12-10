@@ -27,3 +27,5 @@ samples
 /static/samples_examples.json
 .envrc
 .direnv
+
+__pycache__/

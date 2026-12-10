@@ -22,30 +22,55 @@ OUT_DIR = os.path.join(ROOT, "static")
 CONTENT_DIRS = ["docs", "blog"]
 
 
-def doc_path(file_path):
-    """Site path for a markdown file, e.g. /blog/2024/08/30/post."""
-    rel = "/" + os.path.relpath(file_path, ROOT).replace(os.sep, "/")
-    rel = re.sub(r"\.mdx?$", "", rel)
-    return re.sub(r"/(\d{4})-(\d{2})-(\d{2})-", r"/\1/\2/\3/", rel)
-
-
-def body_lines(file_path):
-    """Lines of a page after its leading `---` frontmatter block, if any."""
+def split_frontmatter(file_path):
+    """(frontmatter lines, body lines) of a page; frontmatter is empty if absent."""
     with open(file_path, encoding="utf-8") as f:
         lines = f.readlines()
     if lines and lines[0].strip() == "---":
         for i in range(1, len(lines)):
             if lines[i].strip() == "---":
-                return lines[i + 1 :]
-    return lines
+                return lines[1:i], lines[i + 1 :]
+    return [], lines
 
 
-def is_cli_page(file_path):
-    rel = os.path.relpath(file_path, ROOT).replace(os.sep, "/")
+def frontmatter_value(file_path, key):
+    """Value of a simple top-level `key: value` frontmatter entry, or None."""
+    for line in split_frontmatter(file_path)[0]:
+        m = re.match(r"^%s:\s*(.+?)\s*$" % re.escape(key), line)
+        if m:
+            return m.group(1).strip("\"'")
+    return None
+
+
+def body_lines(file_path):
+    """Lines of a page after its leading `---` frontmatter block, if any."""
+    return split_frontmatter(file_path)[1]
+
+
+def doc_path(file_path, root=ROOT):
+    """Site path for a markdown file, following Docusaurus route conventions.
+
+    /blog/2024/08/30/post (or /blog/<slug> when the post sets `slug:`);
+    docs/providers/index.mdx -> /docs/providers; intro/intro.mdx -> /docs/intro.
+    """
+    rel = os.path.relpath(file_path, root).replace(os.sep, "/")
+    rel = re.sub(r"\.mdx?$", "", rel)
+    if rel.startswith("blog/"):
+        slug = frontmatter_value(file_path, "slug")
+        if slug:
+            return "/blog/" + slug.strip("/")
+    parts = rel.split("/")
+    if len(parts) > 1 and (parts[-1].lower() in ("index", "readme") or parts[-1] == parts[-2]):
+        parts.pop()
+    return re.sub(r"/(\d{4})-(\d{2})-(\d{2})-", r"/\1/\2/\3/", "/" + "/".join(parts))
+
+
+def is_cli_page(file_path, root=ROOT):
+    rel = os.path.relpath(file_path, root).replace(os.sep, "/")
     return rel.startswith("docs/cli/")
 
 
-def parse_cli_markdown(file_path, entry_id):
+def parse_cli_markdown(file_path, entry_id, root=ROOT):
     """CLI reference pages: one entry, 'about' is the first line (the description)."""
     lines = [l for l in body_lines(file_path) if l.strip()]
     if not lines:
@@ -54,52 +79,68 @@ def parse_cli_markdown(file_path, entry_id):
     text = "".join(lines[1:]).strip()
     if not (about and text):
         return []
-    return [{"id": entry_id, "about": about, "text": text, "path": doc_path(file_path)}]
+    return [{"id": entry_id, "about": about, "text": text, "path": doc_path(file_path, root)}]
 
 
-def parse_markdown(file_path, entry_id):
-    """Other pages: split into sections on headings."""
+def parse_markdown(file_path, entry_id, root=ROOT):
+    """Other pages: split into sections on headings (outside code fences)."""
+    title = frontmatter_value(file_path, "title") or ""
     content = "".join(body_lines(file_path))
 
     sections = []
     current = {"about": [], "text": []}
     has_main_header = False
+    fence = None  # opening fence marker while inside a code block
+    code = []
     for line in content.split("\n"):
+        marker = re.match(r"^\s*(```+|~~~+)", line)
+        if fence is not None:
+            code.append(line)
+            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
+                current["text"].append("\n".join(code))  # keep indentation and line breaks
+                fence, code = None, []
+            continue
+        if marker:
+            fence, code = marker.group(1), [line]
+            continue
         m = re.match(r"^(#{1,6}|\*\*+)\s+(.*)", line)
         if not m:
             current["text"].append(line.strip())
             continue
         level = len(m.group(1).strip())
-        title = m.group(2).strip()
+        heading = m.group(2).strip()
         if level == 1 or m.group(1).startswith("**"):  # `**` counts as a main header
             if current["about"] or current["text"]:
                 sections.append(current)
-            current = {"about": [title], "text": []}
+            current = {"about": [heading], "text": []}
             has_main_header = True
         elif has_main_header or level != 2:
-            current["about"].append(title)
+            current["about"].append(heading)
         else:
             if current["about"] or current["text"]:
                 sections.append(current)
-            current = {"about": [title], "text": []}
+            current = {"about": [heading], "text": []}
+    if code:  # unterminated fence
+        current["text"].append("\n".join(code))
     if current["about"] or current["text"]:
         sections.append(current)
 
     entries = []
     for s in sections:
-        about = ", ".join(s["about"])
-        text = " ".join(l for l in s["text"] if l)
+        # Introductory prose before the first heading belongs to the page title.
+        about = ", ".join(s["about"]) or title
+        text = " ".join(l for l in s["text"] if l.strip())
         if about and text:
             entries.append(
-                {"id": entry_id, "about": about, "text": text, "path": doc_path(file_path)}
+                {"id": entry_id, "about": about, "text": text, "path": doc_path(file_path, root)}
             )
     return entries
 
 
-def build_knowledge_base():
+def build_knowledge_base(root=ROOT):
     paths = []
     for d in CONTENT_DIRS:
-        for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, d)):
+        for dirpath, dirnames, filenames in os.walk(os.path.join(root, d)):
             dirnames.sort()
             for name in sorted(filenames):
                 if name.lower().endswith((".md", ".mdx")):
@@ -107,7 +148,7 @@ def build_knowledge_base():
 
     kb = []
     for entry_id, p in enumerate(paths, start=1):
-        kb += parse_cli_markdown(p, entry_id) if is_cli_page(p) else parse_markdown(p, entry_id)
+        kb += parse_cli_markdown(p, entry_id, root) if is_cli_page(p, root) else parse_markdown(p, entry_id, root)
     return kb
 
 

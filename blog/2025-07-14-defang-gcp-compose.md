@@ -33,7 +33,7 @@ Our whitepaper walks through how Defang integrates with GCP, including how it:
 ✅ Supports custom domains, advanced networking, GPUs, LLMs, and more  
 ✅ Powers CI/CD pipelines with GitHub Actions and Pulumi
 
-It also highlights how Defang itself deploys real apps like our Ask Defang chatbot using less than 100 lines of Compose on GCP.
+It also describes how Defang deployed the former Ask Defang chatbot using less than 100 lines of Compose on GCP.
 Want to simplify your GCP deployments? Start with Compose, scale with Defang.
 
 import Link from '@docusaurus/Link';
