@@ -8,6 +8,7 @@
     "start": "docusaurus start",
     "prebuild": "./scripts/prebuild.sh",
     "build": "docusaurus build",
+    "build:knowledge-base": "python3 scripts/build-knowledge-base.py",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

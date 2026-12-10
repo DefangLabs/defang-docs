@@ -23,10 +23,9 @@ defang
 samples
 /docs/samples.md
 /static/samples-v2.json
+/static/knowledge_base.json
+/static/samples_examples.json
 .envrc
 .direnv
-
-# Generated MCP resources
-/static/data/
 
 __pycache__/

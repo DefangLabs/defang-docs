@@ -11,31 +11,50 @@ kb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kb)
 
 
-class KnowledgeBaseBuildTest(unittest.TestCase):
-    def test_builds_legacy_resources_without_accumulating_entries(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            (root / "docs").mkdir()
-            (root / "blog").mkdir()
-            (root / "docs" / "intro.md").write_text(
-                "---\ntitle: Intro\n---\n# Intro\nHello.\n## Next\nMore.\n"
-            )
-            sample = root / "samples" / "example"
-            sample.mkdir(parents=True)
-            (sample / "compose.yaml").write_text("services:\n  db:\n    image: redis\n")
-            (sample / "Dockerfile").write_text("FROM python:3\n")
-            output = root / "output"
-            kb.build(root, sample.parent, output)
-            first = (output / "knowledge_base.json").read_text()
-            kb.build(root, sample.parent, output)
-            self.assertEqual(first, (output / "knowledge_base.json").read_text())
-            docs = json.loads(first)
-            self.assertEqual([entry["id"] for entry in docs], [1, 2])
-            self.assertEqual(docs[0], {"id": 1, "about": "Intro", "text": "Hello.", "path": "/docs/intro"})
-            examples = json.loads((output / "samples_examples.json").read_text())
-            self.assertEqual(examples[0]["projectName"], "example")
-            self.assertEqual(examples[0]["technologies"], ["Python", "Redis"])
-            self.assertEqual(set(examples[0]), {"projectName", "compose", "dockerfile", "technologies", "description"})
+def write(root, rel, text):
+    path = Path(root) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return str(path)
+
+
+class KnowledgeBaseTest(unittest.TestCase):
+    def build(self, files):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        for rel, text in files.items():
+            write(temp.name, rel, text)
+        return kb.build_knowledge_base(Path(temp.name))
+
+    def test_deterministic_and_ids_per_file(self):
+        files = {"docs/intro.md": "---\ntitle: Intro\n---\n# Intro\nHello.\n## Next\nMore.\n", "blog/2024-01-02-post.md": "# Post\nBody\n"}
+        a, b = self.build(files), self.build(files)
+        self.assertEqual(a, b)
+        self.assertEqual(a[0], {"id": 1, "about": "Intro, Next", "text": "Hello. More.", "path": "/docs/intro"})
+        self.assertEqual(a[-1]["path"], "/blog/2024/01/02/post")
+
+    def test_docusaurus_routes(self):
+        with tempfile.TemporaryDirectory() as t:
+            for rel, want in (
+                ("docs/providers/index.mdx", "/docs/providers"),
+                ("docs/intro/intro.mdx", "/docs/intro"),
+                ("docs/providers/aws.md", "/docs/providers/aws"),
+            ):
+                self.assertEqual(kb.doc_path(write(t, rel, "x"), t), want)
+
+    def test_blog_slug(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = write(t, "blog/2025-08-22-agentic-apps.md", "---\nslug: agentic\n---\nx")
+            self.assertEqual(kb.doc_path(p, t), "/blog/agentic")
+
+    def test_fenced_comment_is_not_a_heading_and_whitespace_kept(self):
+        entries = self.build({"docs/a.md": "# A\nText\n```yaml\nservices:\n  web:\n    image: x  # or\n# or\n```\n"})
+        self.assertEqual(len(entries), 1)
+        self.assertIn("services:\n  web:\n    image: x  # or\n# or", entries[0]["text"])
+
+    def test_preamble_kept_under_title(self):
+        entries = self.build({"docs/a.md": "---\ntitle: Overview\n---\nIntro prose.\n## Setup\nSteps.\n"})
+        self.assertEqual([(e["about"], e["text"]) for e in entries], [("Overview", "Intro prose."), ("Setup", "Steps.")])
 
 
 if __name__ == "__main__":

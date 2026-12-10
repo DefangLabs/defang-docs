@@ -70,6 +70,9 @@ jobs:
       - name: Pre-build
         run: npm run prebuild
 
+      - name: Build knowledge base
+        run: npm run build:knowledge-base
+
       - name: Build website
         run: npm run build
 
