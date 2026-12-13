@@ -62,7 +62,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
+          # Follow the CLI's own go.mod: newer setup-go sets GOTOOLCHAIN=local, so a fixed
+          # version older than that go.mod fails instead of downloading the newer toolchain.
           go-version-file: defang/src/go.mod
+          cache: false
 
       - name: Test knowledge base generator
         run: python3 -m unittest discover -s scripts -p "test_build_knowledge_base.py"
