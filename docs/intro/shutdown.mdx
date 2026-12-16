@@ -3,12 +3,12 @@ title: Shutdown of hosted services and migration guide
 sidebar_label: Shutdown and migration
 sidebar_position: 50
 slug: /shutdown
-description: Defang's hosted services shut down on January 1, 2027. What keeps working, what goes away, and how to move your projects to the open-source Defang CLI and agent-box.
+description: Defang's hosted services shut down on January 1, 2027. What keeps working, what goes away, and how to move your projects to the open-source Defang CLI and Agent Box.
 ---
 
 # Shutdown of hosted services and migration guide
 
-On **January 1, 2027**, Defang shuts down its hosted services, including the Defang Portal and Defang Station. Defang's work continues as open source. The next major release of the [Defang CLI](https://github.com/DefangLabs/defang) deploys to your own cloud account with no Defang-hosted backend, and [agent-box](https://github.com/defangdevs/agent-box) is the self-hosted successor to Station. The [announcement](https://defang.io/blog/post/defangs-next-chapter-an-open-source-future) explains the reasons.
+On **January 1, 2027**, Defang shuts down its hosted services, including the Defang Portal and Defang Station. Defang's work continues as open source. The next major release of the [Defang CLI](https://github.com/DefangLabs/defang) deploys to your own cloud account with no Defang-hosted backend, and [Agent Box](https://github.com/defangdevs/agent-box) is the self-hosted successor to Station. The [announcement](https://defang.io/blog/post/defangs-next-chapter-an-open-source-future) explains the reasons.
 
 This page lists what keeps working, what goes away, and what to do before the shutdown date.
 
@@ -25,7 +25,7 @@ Some details are still being decided. They are marked **Pending decision** below
 | **January 1, 2027** | The hosted services shut down, including the Defang Portal and Defang Station. |
 
 :::caution[Pending decision]
-On which date is the Defang backend that the CLI currently uses for login, stacks and domains turned off, and does that happen before or after a CLI release that no longer needs it?
+On which date is the Defang backend that the CLI currently uses for login, stacks and domains turned off, and does that happen before or after a CLI release that no longer needs it? Tracked in [defang-global#268](https://github.com/DefangLabs/defang-global/issues/268).
 :::
 
 ## Before January 1
@@ -80,7 +80,7 @@ The [Defang CLI](https://github.com/DefangLabs/defang) is open source under the 
 | Stacks stored by Defang | [Stack files](/docs/concepts/stacks) in your project's `.defang/` folder. |
 
 :::caution[Pending decision]
-Will cost estimation come back as a CLI feature that runs in your own cloud account?
+Will cost estimation come back as a CLI feature that runs in your own cloud account? Tracked in [defang-global#269](https://github.com/DefangLabs/defang-global/issues/269).
 :::
 
 ## Migrating Defang Deploy (BYOC) projects
@@ -164,7 +164,7 @@ services:
 ```
 
 :::caution[Pending decision]
-Do existing `*.defang.app` URLs keep resolving after January 1, 2027, and if not, on what date do they stop?
+Do existing `*.defang.app` URLs keep resolving after January 1, 2027, and if not, on what date do they stop? Tracked in [defang-global#267](https://github.com/DefangLabs/defang-global/issues/267).
 :::
 
 :::caution[Pending decision]
@@ -240,12 +240,10 @@ npx defang@latest
 You can also download a binary from the [latest release](https://github.com/DefangLabs/defang/releases/latest). See [Install the Defang CLI](/docs/intro/getting-started#install-the-defang-cli) for all options.
 
 :::caution[Pending decision]
-When does the standalone CLI ship, and what happens to older CLI versions when the hosted backend is turned off?
+When does the standalone CLI ship, and what happens to older CLI versions when the hosted backend is turned off? Tracked in [defang-global#268](https://github.com/DefangLabs/defang-global/issues/268).
 :::
 
-:::caution[Pending decision]
-Are `defang login`, `defang whoami`, `defang token`, `defang terms` and `defang workspace` removed, or kept as commands that do nothing?
-:::
+In the standalone CLI, `defang login`, `defang whoami`, `defang token`, `defang terms` and `defang workspace` still exist, but they do nothing and print a deprecation warning. Scripts and CI jobs that call `defang login` keep working. You can remove those calls when convenient.
 
 :::caution[Pending decision]
 Does the first deploy with the standalone CLI keep the same cloud resource names? Today some names include your workspace name, which comes from the Defang backend.
@@ -257,9 +255,9 @@ The Playground has been shut down, and you can no longer deploy to it. Defang do
 
 To keep running a project that was on the Playground, deploy it to your own cloud account. See [Deploy to your own cloud](/docs/tutorials/deploy-to-your-cloud), or start with your provider: [AWS](/docs/providers/aws), [Google Cloud](/docs/providers/gcp), [Azure](/docs/providers/azure), [DigitalOcean](/docs/providers/digitalocean) or [Scaleway](/docs/providers/scaleway).
 
-## Moving from Defang Station to agent-box
+## Moving from Defang Station to Agent Box
 
-Defang Station ends on January 1, 2027. Its open-source successor is [agent-box](https://github.com/defangdevs/agent-box) (MIT license). Station was built on agent-box, so the workspace will feel familiar. The difference is that you run the server yourself, in your own cloud account or on your own hardware.
+Defang Station ends on January 1, 2027. Its open-source successor is [Agent Box](https://github.com/defangdevs/agent-box) (MIT license). Station was built on Agent Box, so the workspace will feel familiar. The difference is that you run the server yourself, in your own cloud account or on your own hardware.
 
 ### What happens to your Station
 
@@ -279,23 +277,23 @@ Do this before January 1, 2027, while your Station is still running.
 2. **Download other files.** Ask your agent to put anything that is not in git into a zip file, and send it to you.
 3. **Save what you set up by hand.** Make a note of environment variables, MCP servers, agent settings and tokens you added. None of these move to a new box.
 
-You will sign in to Claude Code or Codex again on agent-box. Your model account is not tied to Station.
+You will sign in to Claude Code or Codex again on Agent Box. Your model account is not tied to Station.
 
-### Run agent-box yourself
+### Run Agent Box yourself
 
-agent-box gives you a browser terminal for Claude Code, Codex and Antigravity on a Linux server you control. You need a cloud account and your own login for the coding agent. The server and the agent usage are billed separately, by your cloud provider and your model provider.
+Agent Box gives you a browser terminal for Claude Code, Codex and Antigravity on a Linux server you control. You need a cloud account and your own login for the coding agent. The server and the agent usage are billed separately, by your cloud provider and your model provider.
 
-One-click launch pages exist for AWS Lightsail and Azure. The quick start in the [agent-box README](https://github.com/defangdevs/agent-box#start-your-first-session) goes like this:
+One-click launch pages exist for AWS Lightsail and Azure. The quick start in the [Agent Box README](https://github.com/defangdevs/agent-box#start-your-first-session) goes like this:
 
 1. Open the [AWS Lightsail](https://defangdevs.github.io/agent-box/#launch) or [Azure](https://defangdevs.github.io/agent-box/#azure-launch) launch page. Save the generated password before you leave the page.
 2. Choose a region and deploy. When setup finishes, open the web URL from the deployment outputs. Sign in with your username (default `workspace`) and the password you saved.
 3. In **Settings > Connections**, sign in to your coding agent. Connect GitHub there too if you need private repositories.
 
-You can also run agent-box on Amazon EC2, Google Compute Engine, Hetzner Cloud, an existing NixOS host, or a local VM. See the [agent-box reference](https://github.com/defangdevs/agent-box/blob/master/docs/reference.md) for each option.
+You can also run Agent Box on Amazon EC2, Google Compute Engine, Hetzner Cloud, an existing NixOS host, or a local VM. See the [Agent Box reference](https://github.com/defangdevs/agent-box/blob/master/docs/reference.md) for each option.
 
-### How agent-box differs from Station
+### How Agent Box differs from Station
 
-| | Defang Station | agent-box |
+| | Defang Station | Agent Box |
 |---|---|---|
 | Where it runs | Defang's cloud | Your cloud account or your own machine |
 | Who pays for the server | You, through a Defang subscription | You, directly to your cloud provider |
@@ -348,5 +346,5 @@ The Defang CLI sends usage events. Version 3.16.2 and earlier send them through 
 ## Getting help
 
 - Ask in the [Defang Discord](https://s.defang.io/discord).
-- Report CLI problems in [DefangLabs/defang issues](https://github.com/DefangLabs/defang/issues), and agent-box problems in [defangdevs/agent-box issues](https://github.com/defangdevs/agent-box/issues).
-- Source code: [Defang CLI](https://github.com/DefangLabs/defang), [pulumi-defang](https://github.com/DefangLabs/pulumi-defang), [agent-box](https://github.com/defangdevs/agent-box).
+- Report CLI problems in [DefangLabs/defang issues](https://github.com/DefangLabs/defang/issues), and Agent Box problems in [defangdevs/agent-box issues](https://github.com/defangdevs/agent-box/issues).
+- Source code: [Defang CLI](https://github.com/DefangLabs/defang), [pulumi-defang](https://github.com/DefangLabs/pulumi-defang), [Agent Box](https://github.com/defangdevs/agent-box).
