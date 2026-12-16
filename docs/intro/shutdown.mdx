@@ -22,7 +22,7 @@ Some details are still being decided. They are marked **Pending decision** below
 |---|---|
 | November 27, 2026 | Defang stopped collecting payments for Stripe subscriptions. |
 | December 2, 2026 | The shutdown was [announced](https://defang.io/blog/post/defangs-next-chapter-an-open-source-future). |
-| **January 1, 2027** | The hosted services shut down, including the Defang Portal and Defang Station. |
+| **January 1, 2027** | The hosted services shut down, including the Defang Portal and Defang Station. By this date, all remaining Stations and their disks are deleted, and all remaining Stripe subscriptions are cancelled. |
 
 :::caution[Pending decision]
 On which date is the Defang backend that the CLI currently uses for login, stacks and domains turned off, and does that happen before or after a CLI release that no longer needs it?
@@ -37,7 +37,7 @@ If you use Defang Deploy:
 3. [Plan for new hostnames](#3-plan-for-new-hostnames) if your services use `*.defang.app` addresses.
 4. Back up your databases, then [tear down](#6-tear-down-what-you-no-longer-need) anything you no longer need while CLI version 3.16.2 still works.
 
-If you use Defang Station, [get your work off your Station](#get-your-work-off-your-station).
+If you use Defang Station, [get your work off your Station](#get-your-work-off-your-station) by December 30, 2026.
 
 [Delete your account](#delete-your-account-and-data) last, if you want to, after everything else.
 
@@ -274,17 +274,17 @@ Defang Station ends on January 1, 2027. Its open-source successor is [Agent Box]
 
 ### What happens to your Station
 
-Station no longer takes new sign-ups or new subscriptions. Existing accounts can still sign in. If you have a running Station, it keeps running for now.
+Station no longer takes new sign-ups or new subscriptions. Existing accounts can still sign in, and running Stations keep running until the shutdown.
 
 Once a Station ends, it can't be restarted or restored, and you can't open its files again. A Station ends when you cancel it and the paid period runs out, or when its free time runs out. If you cancel from **Manage billing**, the Station ends for good at the end of the period. Copy your work off first.
 
-:::caution[Pending decision]
-What happens on January 1, 2027 to Stations that are still running, and to the files on their disks?
+:::warning[Stations and their files are deleted]
+On or before January 1, 2027, Defang shuts down every remaining Station and deletes its disk. Files that you haven't copied off can't be recovered.
 :::
 
 ### Get your work off your Station
 
-Do this before January 1, 2027, while your Station is still running.
+Do this by December 30, 2026, while your Station is still running.
 
 1. **Push your code.** Ask your agent to commit and push every repository to a remote you control, such as GitHub. Check for unpushed branches and uncommitted changes.
 2. **Download other files.** Ask your agent to put anything that is not in git into a zip file, and send it to you.
@@ -326,13 +326,9 @@ Some things to know before you switch:
 
 On November 27, 2026, Defang paused payment collection on all Stripe subscriptions, for both Defang Deploy and Station. The subscriptions stay active, so your services keep working, but new invoices are voided automatically. You won't be charged for them. As the [announcement](https://defang.io/blog/post/defangs-next-chapter-an-open-source-future) says, this also removes usage limits.
 
-If you subscribed through AWS Marketplace, check your subscription in the AWS Marketplace console. The payment pause covered Stripe only.
-
 In Station, **Manage billing** still opens the Stripe customer portal, so you can remove a saved card. If you cancel there, your Station ends at the end of the period and can't be restored.
 
-:::caution[Pending decision]
-What happens to remaining Stripe subscriptions and AWS Marketplace subscriptions on January 1, 2027?
-:::
+By January 1, 2027, Defang cancels all remaining subscriptions. You don't need to do anything, and you won't be charged.
 
 ### Delete your account and data
 
@@ -345,6 +341,8 @@ To delete your Defang account, in the [Defang Portal](https://portal.defang.io):
 3. Click **Delete account** and confirm.
 
 This deletes the workspaces you own, for all of their members, and the data Defang stores for those workspaces. It also deletes your sign-in identities and memberships. Workspaces you are only a member of are kept; your membership is removed. It can't be undone.
+
+After January 1, 2027, the Portal is gone. To ask about your data or have it deleted, email [support@defang.io](mailto:support@defang.io).
 
 Deleting your account does not touch anything in your own cloud account. Services you deployed with Defang keep running and keep billing you until you tear them down.
 
@@ -360,10 +358,7 @@ The Defang CLI sends usage events. Version 3.16.2 and earlier send them through 
 
 ## Getting help
 
-:::caution[Pending decision]
-Who handles billing and data requests after January 1, 2027, and how do you reach them?
-:::
-
-- Ask in the [Defang Discord](https://s.defang.io/discord).
+- For billing or data requests, email [support@defang.io](mailto:support@defang.io).
+- Ask questions in the [Defang Discord](https://s.defang.io/discord).
 - Report CLI problems in [DefangLabs/defang issues](https://github.com/DefangLabs/defang/issues), and Agent Box problems in [defangdevs/agent-box issues](https://github.com/defangdevs/agent-box/issues).
 - Source code: [Defang CLI](https://github.com/DefangLabs/defang), [pulumi-defang](https://github.com/DefangLabs/pulumi-defang), [Agent Box](https://github.com/defangdevs/agent-box).
