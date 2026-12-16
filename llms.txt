@@ -79,7 +79,6 @@ Learn about the Defang CLI
 - [defang config resolve](https://docs.defang.io/docs/cli/defang_config_resolve.md): Show the final resolved environment for the project
 - [defang config rm](https://docs.defang.io/docs/cli/defang_config_rm.md): Removes one or more config values
 - [defang deployments](https://docs.defang.io/docs/cli/defang_deployments.md): List all deployments
-- [defang estimate](https://docs.defang.io/docs/cli/defang_estimate.md): Estimate the cost of deploying the current project
 - [defang generate](https://docs.defang.io/docs/cli/defang_generate.md): Generate a sample Defang project
 - [defang init](https://docs.defang.io/docs/cli/defang_init.md): Create a new Defang project from a sample
 - [defang login](https://docs.defang.io/docs/cli/defang_login.md): Authenticate to Defang
@@ -93,7 +92,6 @@ Learn about the Defang CLI
 - [defang recipe show](https://docs.defang.io/docs/cli/defang_recipe_show.md): Show details of a recipe in the current workspace
 - [defang services](https://docs.defang.io/docs/cli/defang_services.md): Get list of services in the project
 - [defang stack](https://docs.defang.io/docs/cli/defang_stack.md): Manage Defang deployment stacks
-- [defang stack default](https://docs.defang.io/docs/cli/defang_stack_default.md): Set the default Defang deployment stack for the current directory
 - [defang stack list](https://docs.defang.io/docs/cli/defang_stack_list.md): List existing Defang deployment stacks
 - [defang stack new](https://docs.defang.io/docs/cli/defang_stack_new.md): Create a new Defang deployment stack
 - [defang stack show](https://docs.defang.io/docs/cli/defang_stack_show.md): Show details of a Defang deployment stack
