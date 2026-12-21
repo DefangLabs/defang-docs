@@ -79,7 +79,6 @@ Learn about the Defang CLI
 - [defang config resolve](https://docs.defang.io/docs/cli/defang_config_resolve.md): Show the final resolved environment for the project
 - [defang config rm](https://docs.defang.io/docs/cli/defang_config_rm.md): Removes one or more config values
 - [defang deployments](https://docs.defang.io/docs/cli/defang_deployments.md): List all deployments
-- [defang generate](https://docs.defang.io/docs/cli/defang_generate.md): Generate a sample Defang project
 - [defang init](https://docs.defang.io/docs/cli/defang_init.md): Create a new Defang project from a sample
 - [defang login](https://docs.defang.io/docs/cli/defang_login.md): Authenticate to Defang
 - [defang logout](https://docs.defang.io/docs/cli/defang_logout.md): Log out
@@ -99,7 +98,7 @@ Learn about the Defang CLI
 - [defang terms](https://docs.defang.io/docs/cli/defang_terms.md): Read and/or agree the Defang terms of service
 - [defang token](https://docs.defang.io/docs/cli/defang_token.md): Manage personal access tokens
 - [defang upgrade](https://docs.defang.io/docs/cli/defang_upgrade.md): Upgrade the Defang CLI to the latest version
-- [defang version](https://docs.defang.io/docs/cli/defang_version.md): Get version information for the CLI and Fabric service
+- [defang version](https://docs.defang.io/docs/cli/defang_version.md): Get version information for the CLI
 - [defang whoami](https://docs.defang.io/docs/cli/defang_whoami.md): Show the current user
 - [defang workspace](https://docs.defang.io/docs/cli/defang_workspace.md): Manage workspaces
 - [defang workspace ls](https://docs.defang.io/docs/cli/defang_workspace_ls.md): List available workspaces
