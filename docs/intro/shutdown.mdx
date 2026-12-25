@@ -1,0 +1,364 @@
+---
+title: Shutdown of hosted services and migration guide
+sidebar_label: Shutdown and migration
+sidebar_position: 50
+slug: /shutdown
+description: Defang's hosted services shut down on January 1, 2027. What keeps working, what goes away, and how to move your projects to the open-source Defang CLI and Agent Box.
+---
+
+# Shutdown of hosted services and migration guide
+
+On **January 1, 2027**, Defang shuts down its hosted services, including the Defang Portal and Defang Station. Defang's work continues as open source. The next major release of the [Defang CLI](https://github.com/DefangLabs/defang) deploys to your own cloud account with no Defang-hosted backend, and [Agent Box](https://github.com/defangdevs/agent-box) is the self-hosted successor to Station. The [announcement](https://defang.io/blog/post/defangs-next-chapter-an-open-source-future) explains the reasons.
+
+This page lists what keeps working, what goes away, and what to do before the shutdown date.
+
+:::info[This guide is a draft]
+Some details are still being decided. They are marked **Pending decision** below, and this page will be updated as they are settled.
+:::
+
+## Key dates
+
+| Date | What happens |
+|---|---|
+| November 27, 2026 | Defang stopped collecting payments for Stripe subscriptions. |
+| December 2, 2026 | The shutdown was [announced](https://defang.io/blog/post/defangs-next-chapter-an-open-source-future). |
+| **January 1, 2027** | The hosted services shut down, including the Defang Portal and Defang Station. By this date, all remaining Stations and their disks are deleted, and all remaining Stripe subscriptions are cancelled. |
+
+:::caution[Pending decision]
+On which date is the Defang backend that the CLI currently uses for login, stacks and domains turned off, and does that happen before or after a CLI release that no longer needs it?
+:::
+
+## Before January 1
+
+If you use Defang Deploy:
+
+1. With CLI version 3.16.2, [save a stack file for every deployment](#1-save-a-stack-file-for-every-deployment) and commit it. Do this soon: the GitHub Action installs the newest CLI on every run, and releases after 3.16.2 can't save these files.
+2. [Pin the stack and move cloud login off Defang](#2-update-ci-and-scripts) in CI and scripts.
+3. [Plan for new hostnames](#3-plan-for-new-hostnames) if your services use `*.defang.app` addresses.
+4. Back up your databases, then [tear down](#6-tear-down-what-you-no-longer-need) anything you no longer need while CLI version 3.16.2 still works.
+
+If you use Defang Station, [get your work off your Station](#get-your-work-off-your-station) by December 30, 2026.
+
+[Delete your account](#delete-your-account-and-data) last, if you want to, after everything else.
+
+## What keeps working
+
+Defang Deploy runs your services in your own cloud account, not on Defang's servers. They keep running after January 1, 2027. Turning off Defang's hosted services does not stop or delete anything in your account. Their `*.defang.app` addresses may stop working; see [Plan for new hostnames](#3-plan-for-new-hostnames).
+
+These stay in your account and under your control:
+
+- **Your services** and the cloud resources behind them.
+- **Config and secrets** you set with `defang config`. They are stored in your cloud, not by Defang:
+
+  | Provider     | Where config is stored                        |
+  | ------------ | --------------------------------------------- |
+  | AWS          | Systems Manager Parameter Store               |
+  | Google Cloud | Secret Manager                                |
+  | Azure        | Key Vault                                     |
+  | DigitalOcean | Environment variables of the App Platform app |
+  | Scaleway     | Secret Manager                                |
+
+- **Deployment state.** Defang deploys with Pulumi, and the Pulumi state is in a storage bucket in your own account.
+- **Logs.** `defang logs` and `defang tail` read logs from your cloud provider.
+
+The [Defang CLI](https://github.com/DefangLabs/defang) is open source under the MIT license, and it keeps being developed. So do the open-source [Defang Pulumi providers](/docs/concepts/pulumi) that the CLI uses to deploy. The [MCP server](/docs/concepts/mcp) is part of the CLI and stays.
+
+## What goes away
+
+| Hosted service or feature | What replaces it |
+| --- | --- |
+| Defang Portal (portal.defang.io) | The CLI and your cloud provider's console. See [Doing without the Portal](#4-doing-without-the-portal). |
+| The Portal's cloud setup wizards (AWS, Google Cloud, Azure) | What they created stays in your account. For new setups, see the [provider pages](/docs/providers). |
+| One-click deploy (already retired) | `defang compose up` from a clone of the sample or template. |
+| Defang accounts, login and workspaces | None needed. The standalone CLI uses your cloud credentials only. Control who can deploy with your cloud provider's access controls. |
+| Playground (already retired) | Your own cloud account. See [If you used the Playground](#if-you-used-the-playground). |
+| `*.defang.app` domains | Your cloud provider's HTTPS hostname, or [your own domain](/docs/concepts/domains). |
+| AI features in the CLI: `defang generate`, the debugger and Heroku migration (`defang init --from heroku`) | Your own AI agent with the [Defang MCP server](/docs/concepts/mcp). |
+| Ask Defang (already retired) | Your own AI agent with the [Defang MCP server](/docs/concepts/mcp) and [agent skills](/docs/tutorials/agent-skills). |
+| Cost estimation (`defang estimate`, already removed from newer releases) | None for now. Use your cloud provider's pricing tools. |
+| Subscriptions, plans and tier limits | None. All [deployment modes](/docs/concepts/deployment-modes) are built into the CLI and available to everyone. |
+| Stacks stored by Defang | [Stack files](/docs/concepts/stacks) in your project's `.defang/` folder. |
+
+:::caution[Pending decision]
+Will cost estimation come back as a CLI feature that runs in your own cloud account?
+:::
+
+## Migrating Defang Deploy (BYOC) projects
+
+Do steps 1 to 6 in order, before January 1, 2027, with CLI version 3.16.2. Do step 7 when the standalone CLI is released. Version 3.16.2 still needs the Defang backend, so it stops working when the backend is turned off.
+
+### 1. Save a stack file for every deployment
+
+Do this with CLI version 3.16.2. Releases after 3.16.2 can't read the stacks that Defang stored for you, and neither can any CLI once the backend is turned off.
+
+Check your version with `defang version`. If you already have a newer release, run 3.16.2 with npx, for example `npx defang@3.16.2 stack list`, or install it with `DEFANG_INSTALL_VERSION=3.16.2` and the [install script](/docs/intro/getting-started#install-the-defang-cli).
+
+The standalone CLI reads stacks only from stack files in your project's `.defang/` folder. Each file is named after its stack, for example `.defang/production`, and records the provider, region and deployment mode.
+
+1. From your project folder, run `defang stack list`. It lists both the stacks Defang stored and your local stack files.
+2. For each stack that has no file in `.defang/`, run `defang compose ps` with `--stack`, from your project folder:
+
+   ```bash
+   defang compose ps --stack production
+   ```
+
+   The CLI prints `Stack "production" loaded and saved to ".defang/production". Add this file to source control.` If you don't see that line, no file was saved. Check that you ran it from your project folder.
+
+3. If you use more than one workspace, repeat these steps for each one, adding `--workspace <name>`.
+4. Commit the `.defang/` folder to your repository. Defang never writes secrets to stack files. Check any lines you added yourself.
+
+If you deployed with `--provider` and no stack, your deployment uses the stack name `beta`. If `beta` appears in `defang stack list`, save it like the others. Otherwise, create a stack file that matches the running deployment's provider, region and [deployment mode](/docs/concepts/deployment-modes):
+
+```bash
+defang stack new beta --provider=aws --region=<your-region> --recipe=<your-mode> --non-interactive
+```
+
+### 2. Update CI and scripts
+
+**Pin the stack.** If a workflow or script runs without `--stack`, it may use a default stack that Defang stored for you. The standalone CLI falls back to a stack named `beta` instead, which can create a second deployment. Set the stack explicitly with `--stack <name>`, the `DEFANG_STACK` environment variable, or the GitHub Action's `stack:` input. Don't commit an `AWS_PROFILE` line in a stack file used by CI. It only works on machines that have that profile.
+
+**Commit stack files before CI upgrades itself.** The [Defang GitHub Action](/docs/tutorials/deploying-from-github-actions) installs the newest CLI release on every run, so your workflows move past 3.16.2 without any change on your side. With a newer release, a workflow that sets `stack:` fails if `.defang/<stack>` isn't committed, and a workflow that sets no stack deploys a new `beta` stack. Commit your stack files and set `stack:` now. To stay on 3.16.2 until you are ready, add `cli-version: 3.16.2` to the Action's inputs.
+
+**Move cloud login off Defang.** Today, the GitHub Action logs in to Defang. The CLI exchanges the workflow's GitHub OIDC token for a Defang token, and on AWS it gets your cloud credentials as part of that login. After the shutdown, a workflow needs only credentials for your cloud account. Keep `id-token: write` in your workflow permissions, because the cloud login uses the same OIDC token:
+
+- AWS: an IAM role that GitHub can assume (`AWS_ROLE_ARN`).
+- Google Cloud: Workload Identity Federation (`GOOGLE_WORKLOAD_IDENTITY_PROVIDER`).
+- Azure: GitHub OIDC with a service principal.
+
+If you set up the AWS role through the Portal, it stays in your account. It is named `defang-cd-CIRole`. To get AWS credentials without the Defang login, add an `aws-actions/configure-aws-credentials` step before the Defang step:
+
+```yaml
+- uses: aws-actions/configure-aws-credentials@v4
+  with:
+    role-to-assume: arn:aws:iam::<account-id>:role/defang-cd-CIRole
+    aws-region: <your-region>
+```
+
+For new setups, follow the [manual AWS configuration](/docs/tutorials/deploying-from-github-actions/to-aws#option-2-manual-aws-configuration).
+
+:::caution[Pending decision]
+When is the GitHub Action updated to stop logging in to Defang, and do existing workflows need changes?
+:::
+
+### 3. Plan for new hostnames
+
+On AWS, Google Cloud, Azure and Scaleway, public services get a hostname like `<service>--<port>.<project>.<username>.defang.app`. The standalone CLI is planned to stop creating these names. Each public service will get the HTTPS hostname that your cloud provider assigns:
+
+| Provider | Hostname comes from |
+| --- | --- |
+| AWS | CloudFront in front of the load balancer (`https://<id>.cloudfront.net`) |
+| Google Cloud | Cloud Run |
+| Azure | Container Apps |
+| Scaleway | Scaleway's service hostname |
+
+DigitalOcean deployments never used `*.defang.app` names, so nothing changes for them.
+
+When you first deploy with the standalone CLI, your services will get these new hostnames. Update anything that points at the old `*.defang.app` names: bookmarks, webhooks, API clients, and environment variables in other services.
+
+If you created a CNAME record from your own domain to a `*.defang.app` name, point it somewhere else before the old name stops resolving.
+
+To keep a stable address across redeploys, use your own domain. Set `domainname:` on the service in your Compose file. See [Domains](/docs/concepts/domains) and [Use your own domain](/docs/tutorials/use-your-own-domain-name).
+
+```yaml
+services:
+  web:
+    domainname: app.example.com
+    ports:
+      - target: 3000
+        mode: ingress
+```
+
+:::caution[Pending decision]
+Do existing `*.defang.app` URLs keep resolving after January 1, 2027, and if not, on what date do they stop?
+:::
+
+:::caution[Pending decision]
+An existing stack keeps the deployment image it was created with unless you pass `--allow-upgrade`. Does an existing AWS stack get the CloudFront hostname on its first deploy with the standalone CLI, or only after that upgrade?
+:::
+
+:::caution[Pending decision]
+On AWS, how are certificates issued for a `domainname:` whose DNS is not in Route 53, once `defang cert generate` no longer goes through the Defang backend? Do existing certificates for `domainname:` services keep renewing after the shutdown?
+:::
+
+### 4. Doing without the Portal
+
+You can do most of what the Portal showed for your deployments from the CLI. Add `--stack <name>` to pick a stack. Before January 1 these commands work with your current CLI. After the backend is turned off, you need the standalone CLI.
+
+| Portal task | CLI command |
+| --- | --- |
+| List services and their status | `defang compose ps` (add `--long` for details) |
+| View logs | `defang logs [SERVICE...]` (`--since`, `--until`, `--filter`, `--type`) |
+| Follow live logs | `defang tail [SERVICE...]` |
+| View config names | `defang config ls` |
+| Set or delete config | `defang config set NAME`, `defang config rm NAME` |
+| List deployments | `defang deployments` (`--all`, `--limit`) |
+| Tear down a project | `defang compose down` |
+
+With the standalone CLI, `defang deployments` is planned to read the latest deployment of each local stack from your own cloud storage. It will show less history than the Portal did.
+
+You can also see every resource in your cloud provider's console. See [Monitoring your services](/docs/tutorials/monitoring-your-services).
+
+### 5. Use your own AI agent
+
+`defang generate`, the debugger and Heroku migration used AI models hosted by Defang. Use your own agent instead, connected to the Defang MCP server:
+
+```bash
+defang mcp setup --client=claude-code
+```
+
+See [MCP Server](/docs/concepts/mcp) for the supported clients, and [agent skills](/docs/tutorials/agent-skills).
+
+Until the standalone CLI is released, the MCP tools still ask you to log in to Defang.
+
+### 6. Tear down what you no longer need
+
+:::warning[Back up your data first]
+`compose down` deletes managed Postgres and Redis along with your services. A final snapshot is taken only for stacks in the `production` [deployment mode](/docs/concepts/deployment-modes) on AWS. See [Managed Postgres](/docs/concepts/managed-storage/managed-postgres#final-snapshots). Back up anything you need before you tear down.
+:::
+
+Run `defang compose down` from your project folder with the stack you want to remove:
+
+```bash
+defang compose down --stack production
+```
+
+Add `--remove` to also delete the stack's config values and its stack file. Without it, config values stay in your cloud.
+
+Today's CLI needs the Defang backend to tear down. If you won't move to the standalone CLI, tear down before the backend is turned off, or your services keep running and keep costing you money. You can always delete the resources in your cloud provider's console.
+
+`compose down` removes your services. It leaves the small set of resources Defang installed in your account to run deployments, such as the state bucket.
+
+:::caution[Pending decision]
+How should you remove the deployment resources Defang installed in your account once all your projects are torn down?
+:::
+
+### 7. Upgrade to the standalone CLI
+
+The CLI release that works without Defang's hosted services is not out yet. When it is, upgrade. Don't redeploy a production stack with it until the resource-name question below is settled, and back up your databases first. `defang upgrade` prints the right upgrade command for how you installed the CLI. The common ones are:
+
+```bash
+# Shell script (macOS, Linux)
+eval "$(curl -fsSL s.defang.io/install)"
+
+# Homebrew
+brew upgrade -g defang
+
+# Winget (Windows)
+winget upgrade defang
+
+# npx (runs the latest release each time)
+npx defang@latest
+```
+
+You can also download a binary from the [latest release](https://github.com/DefangLabs/defang/releases/latest). See [Install the Defang CLI](/docs/intro/getting-started#install-the-defang-cli) for all options.
+
+:::caution[Pending decision]
+When does the standalone CLI ship, and what happens to older CLI versions when the hosted backend is turned off?
+:::
+
+In the standalone CLI, `defang login`, `defang whoami`, `defang token`, `defang terms` and `defang workspace` will still exist, but they will do nothing and print a deprecation warning. Scripts and CI jobs that call `defang login` will keep working. You can remove those calls when convenient.
+
+:::caution[Pending decision]
+Does the first deploy with the standalone CLI keep the same cloud resource names? Today some names include your workspace name, which comes from the Defang backend.
+:::
+
+## If you used the Playground
+
+The Playground has been shut down, and you can no longer deploy to it. Defang does not move Playground projects to your account.
+
+To keep running a project that was on the Playground, deploy it to your own cloud account. See [Deploy to your own cloud](/docs/tutorials/deploy-to-your-cloud), or start with your provider: [AWS](/docs/providers/aws), [Google Cloud](/docs/providers/gcp), [Azure](/docs/providers/azure), [DigitalOcean](/docs/providers/digitalocean) or [Scaleway](/docs/providers/scaleway).
+
+## Moving from Defang Station to Agent Box
+
+Defang Station ends on January 1, 2027. Its open-source successor is [Agent Box](https://github.com/defangdevs/agent-box) (MIT license). Station was built on Agent Box, so the workspace will feel familiar. The difference is that you run the server yourself, in your own cloud account or on your own hardware.
+
+### What happens to your Station
+
+Station no longer takes new sign-ups or new subscriptions. Existing accounts can still sign in, and running Stations keep running until the shutdown.
+
+Once a Station ends, it can't be restarted or restored, and you can't open its files again. A Station ends when you cancel it and the paid period runs out, or when its free time runs out. If you cancel from **Manage billing**, the Station ends for good at the end of the period. Copy your work off first.
+
+:::warning[Stations and their files are deleted]
+On or before January 1, 2027, Defang shuts down every remaining Station and deletes its disk. Files that you haven't copied off can't be recovered.
+:::
+
+### Get your work off your Station
+
+Do this by December 30, 2026, while your Station is still running.
+
+1. **Push your code.** Ask your agent to commit and push every repository to a remote you control, such as GitHub. Check for unpushed branches and uncommitted changes.
+2. **Download other files.** Ask your agent to put anything that is not in git into a zip file, and send it to you.
+3. **Save what you set up by hand.** Make a note of environment variables, MCP servers, agent settings and tokens you added. None of these move to a new box.
+
+You will sign in to Claude Code or Codex again on Agent Box. Your model account is not tied to Station.
+
+### Run Agent Box yourself
+
+Agent Box gives you a browser terminal for Claude Code, Codex and Antigravity on a Linux server you control. You need a cloud account and your own login for the coding agent. The server and the agent usage are billed separately, by your cloud provider and your model provider.
+
+One-click launch pages exist for AWS Lightsail and Azure. The quick start in the [Agent Box README](https://github.com/defangdevs/agent-box#start-your-first-session) goes like this:
+
+1. Open the [AWS Lightsail](https://defangdevs.github.io/agent-box/#launch) or [Azure](https://defangdevs.github.io/agent-box/#azure-launch) launch page. Save the generated password before you leave the page.
+2. Choose a region and deploy. When setup finishes, open the web URL from the deployment outputs. Sign in with your username (default `workspace`) and the password you saved.
+3. In **Settings > Connections**, sign in to your coding agent. Connect GitHub there too if you need private repositories.
+
+You can also run Agent Box on Amazon EC2, Google Compute Engine, Hetzner Cloud, an existing NixOS host, or a local VM. See the [deployment guides](https://github.com/defangdevs/agent-box/blob/master/deploy/README.md) for each option.
+
+### How Agent Box differs from Station
+
+| | Defang Station | Agent Box |
+|---|---|---|
+| Where it runs | Defang's cloud | Your cloud account or your own machine |
+| Who pays for the server | You, through a Defang subscription | You, directly to your cloud provider |
+| Sign-in | Station account | A username and password you set on the box |
+| Updates | Defang | You, with **Update box** on the settings page |
+| Agents | Claude Code, Codex | Claude Code, Codex, Antigravity |
+
+Some things to know before you switch:
+
+- **Cloud charges continue until you delete the server.** Back up your work, then delete the AWS stack or Azure resources when you no longer need the box.
+- **Agents run without approval prompts by default.** Sessions under one Linux user share files and can read each other's credentials. Read the [security model](https://github.com/defangdevs/agent-box/blob/master/docs/reference.md#security-model) before you grant access to anything sensitive.
+- **Updates can interrupt running sessions.** Have your agent save its context before you update.
+
+## Your account, billing and data
+
+### Billing
+
+On November 27, 2026, Defang paused payment collection on all Stripe subscriptions, for both Defang Deploy and Station. The subscriptions stay active, so your services keep working, but new invoices are voided automatically. You won't be charged for them. As the [announcement](https://defang.io/blog/post/defangs-next-chapter-an-open-source-future) says, this also removes usage limits.
+
+In Station, **Manage billing** still opens the Stripe customer portal, so you can remove a saved card. If you cancel there, your Station ends at the end of the period and can't be restored.
+
+By January 1, 2027, Defang cancels all remaining subscriptions. You don't need to do anything, and you won't be charged.
+
+### Delete your account and data
+
+Do this last. First [save your stack files](#1-save-a-stack-file-for-every-deployment) and [tear down](#6-tear-down-what-you-no-longer-need) anything you no longer need. Today's CLI needs your Defang login to work, and deleting your account removes the stacks Defang stored for you.
+
+To delete your Defang account, in the [Defang Portal](https://portal.defang.io):
+
+1. Click your name in the sidebar to open **Profile & Subscription**.
+2. In **Danger zone**, type `Delete *all* my data and workspaces` exactly as shown.
+3. Click **Delete account** and confirm.
+
+This deletes the workspaces you own, for all of their members, and the data Defang stores for those workspaces. It also deletes your sign-in identities and memberships. Workspaces you are only a member of are kept; your membership is removed. It can't be undone.
+
+After January 1, 2027, the Portal is gone. To ask about your data or have it deleted, email [support@defang.io](mailto:support@defang.io).
+
+Deleting your account does not touch anything in your own cloud account. Services you deployed with Defang keep running and keep billing you until you tear them down.
+
+Defang Station has a separate account. To delete it, click your name at the top of the Station app and use **Delete your account**. Deleting it removes your Stations right away and cancels the subscription at the end of the period, so [copy your work off](#get-your-work-off-your-station) first. Station keeps an anonymized record of past Stations, billing and audit history.
+
+:::caution[Pending decision]
+What happens to account data that is still held when the hosted services shut down on January 1, 2027, and how long is it kept?
+:::
+
+### CLI telemetry
+
+The Defang CLI sends usage events. Version 3.16.2 and earlier send them through the Defang backend. Later releases send them directly to Segment, with your user ID if you are logged in and an anonymous ID if you are not. To turn this off, set `DEFANG_DISABLE_ANALYTICS=true` in your environment.
+
+## Getting help
+
+- For billing or data requests, email [support@defang.io](mailto:support@defang.io).
+- Ask questions in the [Defang Discord](https://s.defang.io/discord).
+- Report CLI problems in [DefangLabs/defang issues](https://github.com/DefangLabs/defang/issues), and Agent Box problems in [defangdevs/agent-box issues](https://github.com/defangdevs/agent-box/issues).
+- Source code: [Defang CLI](https://github.com/DefangLabs/defang), [pulumi-defang](https://github.com/DefangLabs/pulumi-defang), [Agent Box](https://github.com/defangdevs/agent-box).

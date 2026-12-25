@@ -86,6 +86,16 @@ const config = {
   ],
   themeConfig: {
     image: "/img/defang-social-card-2.png",
+    // Site-wide notice for the end of Defang's hosted services. Change the id
+    // whenever the content changes, so readers who closed it see it again.
+    announcementBar: {
+      id: "hosted-services-shutdown-2027-01-01",
+      content:
+        'Defang\'s hosted services, including the Defang Portal and Defang Station, shut down on <b>January 1, 2027</b>. The Defang CLI continues as open source. <a href="/docs/shutdown">Read the migration guide</a>.',
+      backgroundColor: "#fff4ce",
+      textColor: "#1c1e21",
+      isCloseable: true,
+    },
     navbar: {
       title: "Defang Home",
       logo: {
